@@ -1,0 +1,14 @@
+apiVersion: 1
+
+# Copy this file to grafana/provisioning/alerting/contact-points.yml
+# and fill in the sensitive values locally. The resulting file is ignored
+# by git to prevent credentials from being committed.
+contactPoints:
+  - orgId: 1
+    name: Telegram Alert Contact
+    receivers:
+      - uid: telegram-receiver
+        type: telegram
+        settings:
+          bottoken: "<TELEGRAM_BOT_TOKEN>"
+          chatid: "<TELEGRAM_CHAT_ID>"

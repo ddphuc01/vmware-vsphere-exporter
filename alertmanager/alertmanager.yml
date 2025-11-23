@@ -1,0 +1,47 @@
+# alertmanager/alertmanager.yml
+global:
+  resolve_timeout: 5m
+  # SMTP settings for email alerts
+  # smtp_smarthost: 'smtp.gmail.com:587'
+  # smtp_from: 'alertmanager@yourdomain.com'
+  # smtp_auth_username: 'your-email@gmail.com'
+  # smtp_auth_password: 'your-app-password'
+
+route:
+  group_by: ['alertname', 'severity']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  receiver: 'default-receiver'
+  routes:
+    - match:
+        severity: critical
+      receiver: 'critical-receiver'
+      repeat_interval: 1h
+    - match:
+        severity: warning
+      receiver: 'warning-receiver'
+      repeat_interval: 4h
+
+receivers:
+  - name: 'default-receiver'
+    # Webhook example (for Slack, Teams, etc.)
+    # webhook_configs:
+    #   - url: 'https://hooks.slack.com/services/xxx/yyy/zzz'
+    #     send_resolved: true
+
+  - name: 'critical-receiver'
+    # Email example
+    # email_configs:
+    #   - to: 'admin@yourdomain.com'
+    #     send_resolved: true
+
+  - name: 'warning-receiver'
+    # Configure as needed
+
+inhibit_rules:
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'host_name']

@@ -1,0 +1,88 @@
+# prometheus/alerts.yml
+groups:
+  - name: vmware_alerts
+    rules:
+      # Host alerts
+      - alert: VMwareHostDown
+        expr: vmware_host_power_state != 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ESXi Host {{ $labels.host_name }} is down"
+          description: "ESXi host has been down for more than 2 minutes"
+
+      - alert: VMwareHostHighCPU
+        expr: vmware_host_cpu_usage / vmware_host_cpu_max * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU on host {{ $labels.host_name }}"
+          description: "CPU usage is above 85% (current: {{ $value }}%)"
+
+      - alert: VMwareHostHighMemory
+        expr: vmware_host_memory_usage / vmware_host_memory_max * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Memory on host {{ $labels.host_name }}"
+          description: "Memory usage is above 85% (current: {{ $value }}%)"
+
+      # Datastore alerts
+      - alert: VMwareDatastoreLowSpace
+        expr: vmware_datastore_freespace_size / vmware_datastore_capacity_size * 100 < 15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low space on datastore {{ $labels.ds_name }}"
+          description: "Datastore free space is below 15% (current: {{ $value }}%)"
+
+      - alert: VMwareDatastoreCriticalSpace
+        expr: vmware_datastore_freespace_size / vmware_datastore_capacity_size * 100 < 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical space on datastore {{ $labels.ds_name }}"
+          description: "Datastore free space is below 5%"
+
+      # VM alerts
+      - alert: VMwareVMHighCPU
+        expr: vmware_vm_cpu_usagemhz_average / vmware_vm_cpu_max * 100 > 90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU on VM {{ $labels.vm_name }}"
+          description: "VM CPU usage is above 90%"
+
+      - alert: VMwareVMHighMemory
+        expr: vmware_vm_mem_usage_average > 90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Memory on VM {{ $labels.vm_name }}"
+          description: "VM Memory usage is above 90%"
+
+      - alert: VMwareVMPoweredOff
+        expr: vmware_vm_power_state == 0
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "VM {{ $labels.vm_name }} is powered off"
+          description: "Virtual machine has been powered off"
+
+      # Snapshot alerts
+      - alert: VMwareSnapshotOld
+        expr: (time() - vmware_vm_snapshot_timestamp_seconds) / 86400 > 7
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Old snapshot on VM {{ $labels.vm_name }}"
+          description: "Snapshot is older than 7 days"

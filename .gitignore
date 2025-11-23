@@ -1,0 +1,18 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Grafana alerting secrets
+grafana/provisioning/alerting/contact-points*.yml
+!grafana/provisioning/alerting/contact-points.example.yml
+
+# Local overrides
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Legacy exporter config
+vmware_exporter/config.yml
+
+# Misc editor artifacts
+.DS_Store
